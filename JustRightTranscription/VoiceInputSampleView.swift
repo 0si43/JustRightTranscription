@@ -153,26 +153,6 @@ struct VoiceInputSampleView: View {
         }
     }
     
-    private func audioLevelColor(for index: Int) -> Color {
-        let threshold = Float(index) / 20.0
-        if voiceInput.audioLevel > threshold {
-            if index < 10 {
-                return .green
-            } else if index < 15 {
-                return .yellow
-            } else {
-                return .red
-            }
-        } else {
-            return .gray.opacity(0.3)
-        }
-    }
-    
-    private func audioLevelHeight(for index: Int) -> CGFloat {
-        let threshold = Float(index) / 20.0
-        return voiceInput.audioLevel > threshold ? 30 : 10
-    }
-    
     private func shareText() {
         let activityController = UIActivityViewController(
             activityItems: [voiceInput.transcribedText],

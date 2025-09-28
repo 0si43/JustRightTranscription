@@ -5,6 +5,7 @@
 //  Created by Nakajima on 2025/09/27.
 //
 
+import FoundationModels
 import SwiftUI
 import Speech
 import AVFoundation
@@ -27,7 +28,7 @@ class VoiceInputService: NSObject {
             await requestPermissions()
         }
     }
-
+    
     @MainActor
     private func requestPermissions() async {
         let authStatus = SFSpeechRecognizer.authorizationStatus()
@@ -78,8 +79,9 @@ class VoiceInputService: NSObject {
                         self?.transcribedText = result.bestTranscription.formattedString
                     }
                     
+                // FIXME: -
                     if error != nil || result?.isFinal == true {
-                        self?.stopRecording()
+//                        self?.stopRecording()
                     }
                 }
             }
@@ -108,11 +110,36 @@ class VoiceInputService: NSObject {
         recognitionTask?.finish()
         recognitionTask = nil
         isRecording = false
+        Task {
+            try? await execute()
+        }
     }
     
     func clearText() {
         transcribedText = ""
         errorMessage = ""
+    }
+    
+    func execute() async throws {
+        let instruction = """
+        Please format the input text for better readability according to the following instructions:
+        - **Please output only the formatted text**
+        - Answer in Japanese
+        - Add appropriate punctuation
+        - Please correct any unnatural words
+        - Organize into paragraphs by topic and add line breaks at the end
+        - Do not generate headings and preserve the conversational tone
+        """
+        
+        let languageModel = SystemLanguageModel.default
+        guard languageModel.isAvailable else {
+            print("モデル使用不可")
+            return
+        }
+
+        let session = LanguageModelSession(instructions: instruction)
+        let response = try await session.respond(to: transcribedText)
+        transcribedText = response.content
     }
 }
 
