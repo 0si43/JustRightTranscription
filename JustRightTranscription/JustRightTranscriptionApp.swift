@@ -11,7 +11,7 @@ import SwiftUI
 struct JustRightTranscriptionApp: App {
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            VoiceInputSampleView()
         }
     }
 }
